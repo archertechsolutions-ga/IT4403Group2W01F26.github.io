@@ -1,5 +1,3 @@
-"""CurtainCall Backend API (FastAPI + MongoDB Atlas + TMDB)."""
-
 from __future__ import annotations
 
 import hashlib
@@ -29,10 +27,6 @@ from pymongo import ASCENDING, DESCENDING, MongoClient
 from pymongo.errors import DuplicateKeyError, PyMongoError
 from pymongo.server_api import ServerApi
 
-# =========================================
-# Config & Logging
-# =========================================
-
 _ENV_PATH = Path(__file__).resolve().parent / ".env"
 load_dotenv(dotenv_path=_ENV_PATH)
 
@@ -59,11 +53,7 @@ PRIORITY_CREW_JOBS = {
     "Writer",
 }
 
-
-# =========================================
-# Password Security (stdlib scrypt)
-# =========================================
-
+# PW Hashing
 
 def hash_password(password: str) -> str:
     salt = secrets.token_bytes(16)
@@ -83,11 +73,7 @@ def verify_password(password: str, stored_hash: str) -> bool:
     derived = hashlib.scrypt(password.encode("utf-8"), salt=salt, n=2**14, r=8, p=1, dklen=len(expected))
     return hmac.compare_digest(derived, expected)
 
-
-# =========================================
-# MongoDB Atlas Connection
-# =========================================
-
+# mongoDB
 _mongo_client: Optional[MongoClient] = None
 
 
@@ -142,12 +128,7 @@ def close_mongo_client() -> None:
         _mongo_client.close()
         _mongo_client = None
 
-
-# =========================================
-# TMDB API Client
-# =========================================
-
-
+# MovieDB API
 def is_tmdb_configured() -> bool:
     load_dotenv(dotenv_path=_ENV_PATH, override=False)
     return bool(os.getenv("TMDB_READ_ACCESS_TOKEN", "").strip() or os.getenv("TMDB_API_KEY", "").strip())
@@ -160,7 +141,7 @@ def _tmdb_get(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, A
     if not token and not api_key:
         raise HTTPException(
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="TMDB credentials are not configured. Set TMDB_READ_ACCESS_TOKEN or TMDB_API_KEY in backend/.env.",
+            detail="TMDB credentials are not configured.",
         )
 
     query = dict(params or {})
@@ -192,18 +173,16 @@ def _tmdb_get(path: str, params: Optional[Dict[str, Any]] = None) -> Dict[str, A
 
 _genre_cache: Optional[Dict[int, str]] = None
 
-
+# get genre mapping from TMDB
 def get_tmdb_genre_map() -> Dict[int, str]:
-    """Fetch and cache TMDB movie genre ID -> genre name mapping."""
     global _genre_cache
     if _genre_cache is None:
         data = _tmdb_get("/genre/movie/list", {"language": "en-US"})
         _genre_cache = {int(g["id"]): g["name"] for g in data.get("genres", []) if g.get("id") and g.get("name")}
     return _genre_cache
 
-
+# get TMDB cast member
 def resolve_tmdb_person_id(name: str) -> Optional[int]:
-    """Look up a crew member's TMDB person ID by name."""
     cleaned = name.strip()
     if not cleaned:
         return None
@@ -216,7 +195,7 @@ def resolve_tmdb_person_id(name: str) -> Optional[int]:
         return None
     return None
 
-
+# get imgs
 def _tmdb_image(path: Optional[str], size: str = "w342") -> Optional[str]:
     return f"{TMDB_IMAGE_BASE}/{size}{path}" if path else None
 
@@ -229,12 +208,32 @@ def _parse_year(release_date: Optional[str]) -> Optional[int]:
     except ValueError:
         return None
 
+# get movie data formatted
+def _format_movie_item(item: Dict[str, Any], genre_map: Dict[int, str]) -> Dict[str, Any]:
+    genres = [genre_map[int(gid)] for gid in (item.get("genre_ids") or []) if int(gid) in genre_map]
+    return {
+        "tmdb_id": str(item["id"]),
+        "title": item.get("title") or item.get("original_title") or "Untitled",
+        "release_year": _parse_year(item.get("release_date")),
+        "overview": item.get("overview") or "",
+        "poster_url": _tmdb_image(item.get("poster_path"), "w342"),
+        "backdrop_url": _tmdb_image(item.get("backdrop_path"), "w780"),
+        "vote_average": round(float(item["vote_average"]), 1) if item.get("vote_average") is not None else None,
+        "genres": genres,
+    }
 
-# =========================================
-# Pydantic Models
-# =========================================
+# get movie data formatted for watchlist
+class WatchlistItem(BaseModel):
+    tmdb_id: str = Field(..., min_length=1, max_length=128)
+    title: str = Field(..., min_length=1, max_length=200)
+    release_year: Optional[int] = None
+    poster_url: Optional[str] = None
+    backdrop_url: Optional[str] = None
+    vote_average: Optional[float] = None
+    genres: List[str] = Field(default_factory=list)
+    added_at: Optional[datetime] = None
 
-
+# create new user
 class UserRegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=32, pattern=r"^[a-zA-Z0-9_.-]+$")
     password: str = Field(..., min_length=8, max_length=128)
@@ -280,6 +279,7 @@ class UserResponse(BaseModel):
     favorite_crew: List[str]
     favorite_crew_ids: List[int] = Field(default_factory=list)
     dismissed_movie_ids: List[str] = Field(default_factory=list)
+    watchlist: List[WatchlistItem] = Field(default_factory=list)
     favorite_departments: List[str]
     created_at: datetime
     updated_at: datetime
@@ -288,15 +288,21 @@ class UserResponse(BaseModel):
 class UserStatsResponse(BaseModel):
     user_id: str
     movies_reviewed: int
+    watchlist_count: int = 0
     average_rating: Optional[float] = None
     favorite_genres: List[str]
     disliked_genres: List[str] = Field(default_factory=list)
     favorite_crew: List[str]
     favorite_departments: List[str]
 
-
+# dismiss movie from recommendation
 class DismissMovieRequest(BaseModel):
     movie_id: str = Field(..., min_length=1, max_length=128)
+
+# parameters for movies and cast members
+class GenreItem(BaseModel):
+    id: int
+    name: str
 
 
 class MovieSearchResult(BaseModel):
@@ -307,6 +313,20 @@ class MovieSearchResult(BaseModel):
     poster_url: Optional[str] = None
     backdrop_url: Optional[str] = None
     vote_average: Optional[float] = None
+    genres: List[str] = Field(default_factory=list)
+
+
+class MovieListResponse(BaseModel):
+    page: int
+    total_pages: int
+    total_results: int
+    results: List[MovieSearchResult]
+
+
+class MovieCastMember(BaseModel):
+    name: str
+    character: str = ""
+    profile_url: Optional[str] = None
 
 
 class MovieCrewMember(BaseModel):
@@ -318,12 +338,12 @@ class MovieCrewMember(BaseModel):
 
 class MovieDetailResponse(MovieSearchResult):
     runtime: Optional[int] = None
-    genres: List[str] = Field(default_factory=list)
+    tagline: str = ""
+    cast: List[MovieCastMember] = Field(default_factory=list)
     crew: List[MovieCrewMember] = Field(default_factory=list)
 
 
 class RecommendationItem(MovieSearchResult):
-    genres: List[str] = Field(default_factory=list)
     score: int
     matched_crew: List[str] = Field(default_factory=list)
     reason: str
@@ -368,19 +388,14 @@ class ReviewResponse(BaseModel):
     created_at: datetime
     updated_at: datetime
 
-
-# =========================================
-# Serialization & Helpers
-# =========================================
-
-
+# convert string to ObjectId
 def _parse_oid(raw_id: str, label: str = "ID") -> ObjectId:
     try:
         return ObjectId(raw_id)
     except InvalidId as exc:
         raise HTTPException(status_code=400, detail=f"Invalid {label} format.") from exc
 
-
+# convert from mongo to json
 def _serialize_user(doc: dict) -> UserResponse:
     return UserResponse(
         id=str(doc["_id"]),
@@ -395,6 +410,7 @@ def _serialize_user(doc: dict) -> UserResponse:
         favorite_crew=doc.get("favorite_crew", []),
         favorite_crew_ids=doc.get("favorite_crew_ids", []),
         dismissed_movie_ids=doc.get("dismissed_movie_ids", []),
+        watchlist=doc.get("watchlist", []),
         favorite_departments=doc.get("favorite_departments", []),
         created_at=doc["created_at"],
         updated_at=doc["updated_at"],
@@ -420,12 +436,7 @@ def _serialize_review(doc: dict) -> ReviewResponse:
         updated_at=doc["updated_at"],
     )
 
-
-# =========================================
-# FastAPI
-# =========================================
-
-
+# fastAPI 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     try:
@@ -433,12 +444,12 @@ async def lifespan(_app: FastAPI):
         ensure_indexes()
         logger.info("Connected to MongoDB Atlas and verified indexes.")
     except Exception as exc:
-        logger.warning("MongoDB Atlas unavailable at startup (%s). Will retry on request.", exc)
+        logger.warning("MongoDB Atlas unavailable at startup (%s).", exc)
     yield
     close_mongo_client()
 
 
-app = FastAPI(title="CurtainCall API", version="0.2.0", lifespan=lifespan)
+app = FastAPI(title="CurtainCall API", version="1.0.0", lifespan=lifespan)
 
 _cors_origins = [
     o.strip()
@@ -464,18 +475,8 @@ def pymongo_exception_handler(_request: Request, exc: PyMongoError):
     logger.error("MongoDB Atlas error: %s", exc)
     return JSONResponse(
         status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-        content={
-            "detail": (
-                "Cannot connect to MongoDB Atlas right now. "
-                "Verify your network allows port 27017 (or switch to a hotspot) and check Atlas Network Access."
-            )
-        },
+        content={"detail": "Cannot connect to MongoDB Atlas right now. Please try again shortly."},
     )
-
-
-# =========================================
-# Routes: Health
-# =========================================
 
 
 @app.get("/api/health", tags=["Health"])
@@ -483,32 +484,90 @@ def health_check():
     return {"status": "ok", "tmdb_configured": is_tmdb_configured(), **ping_database()}
 
 
-# =========================================
-# Routes: Movies (TMDB)
-# =========================================
+@app.get("/api/movies/genres", response_model=List[GenreItem], tags=["Movies"])
+def api_list_genres():
+    genre_map = get_tmdb_genre_map()
+    return sorted([{"id": gid, "name": name} for gid, name in genre_map.items()], key=lambda g: g["name"])
 
 
-@app.get("/api/movies/search", response_model=List[MovieSearchResult], tags=["Movies"])
-def api_search_movies(q: str = Query(..., min_length=1, max_length=120)):
-    data = _tmdb_get("/search/movie", {"query": q.strip(), "include_adult": "false", "language": "en-US", "page": 1})
-    return [
-        {
-            "tmdb_id": str(item["id"]),
-            "title": item.get("title") or item.get("original_title") or "Untitled",
-            "release_year": _parse_year(item.get("release_date")),
-            "overview": item.get("overview") or "",
-            "poster_url": _tmdb_image(item.get("poster_path"), "w342"),
-            "backdrop_url": _tmdb_image(item.get("backdrop_path"), "w780"),
-            "vote_average": round(float(item["vote_average"]), 1) if item.get("vote_average") is not None else None,
+@app.get("/api/movies/browse", response_model=MovieListResponse, tags=["Movies"])
+def api_browse_movies(
+    category: str = Query(default="popular"),
+    genre_id: Optional[int] = Query(default=None),
+    sort_by: str = Query(default="popularity.desc"),
+    page: int = Query(default=1, ge=1, le=500),
+):
+    genre_map = get_tmdb_genre_map()
+    allowed_sorts = {"popularity.desc", "vote_average.desc", "primary_release_date.desc", "title.asc"}
+    chosen_sort = sort_by if sort_by in allowed_sorts else "popularity.desc"
+
+    use_discover = genre_id is not None or category == "discover" or chosen_sort != "popularity.desc"
+    if not use_discover and category == "top_rated":
+        data = _tmdb_get("/movie/top_rated", {"language": "en-US", "page": page})
+    elif not use_discover and category == "popular":
+        data = _tmdb_get("/movie/popular", {"language": "en-US", "page": page})
+    else:
+        params: Dict[str, Any] = {
+            "include_adult": "false",
+            "language": "en-US",
+            "sort_by": chosen_sort,
+            "page": page,
         }
-        for item in data.get("results", [])[:12]
-    ]
+        if genre_id is not None:
+            params["with_genres"] = str(genre_id)
+        if chosen_sort == "vote_average.desc" or category == "top_rated":
+            params["vote_count.gte"] = 200
+            if category == "top_rated":
+                params["sort_by"] = "vote_average.desc"
+        data = _tmdb_get("/discover/movie", params)
+
+    items = [_format_movie_item(m, genre_map) for m in data.get("results", [])]
+    return {
+        "page": int(data.get("page", page)),
+        "total_pages": min(int(data.get("total_pages", 1)), 500),
+        "total_results": int(data.get("total_results", len(items))),
+        "results": items,
+    }
+
+
+@app.get("/api/movies/search", response_model=MovieListResponse, tags=["Movies"])
+def api_search_movies(
+    q: str = Query(..., min_length=1, max_length=120),
+    page: int = Query(default=1, ge=1, le=500),
+):
+    genre_map = get_tmdb_genre_map()
+    data = _tmdb_get(
+        "/search/movie",
+        {"query": q.strip(), "include_adult": "false", "language": "en-US", "page": page},
+    )
+    items = [_format_movie_item(m, genre_map) for m in data.get("results", [])]
+    return {
+        "page": int(data.get("page", page)),
+        "total_pages": min(int(data.get("total_pages", 1)), 500),
+        "total_results": int(data.get("total_results", len(items))),
+        "results": items,
+    }
 
 
 @app.get("/api/movies/{tmdb_id}", response_model=MovieDetailResponse, tags=["Movies"])
 def api_get_movie_details(tmdb_id: str):
-    data = _tmdb_get(f"/movie/{urllib.parse.quote(tmdb_id.strip())}", {"append_to_response": "credits", "language": "en-US"})
-    crew_raw = (data.get("credits") or {}).get("crew") or []
+    data = _tmdb_get(
+        f"/movie/{urllib.parse.quote(tmdb_id.strip())}",
+        {"append_to_response": "credits", "language": "en-US"},
+    )
+    credits = data.get("credits") or {}
+    cast_raw = credits.get("cast") or []
+    cast = [
+        {
+            "name": (c.get("name") or "").strip(),
+            "character": (c.get("character") or "").strip(),
+            "profile_url": _tmdb_image(c.get("profile_path"), "w185"),
+        }
+        for c in cast_raw[:8]
+        if (c.get("name") or "").strip()
+    ]
+
+    crew_raw = credits.get("crew") or []
     seen, crew = set(), []
     for pass_priority in (True, False):
         limit = 12 if pass_priority else 8
@@ -516,7 +575,9 @@ def api_get_movie_details(tmdb_id: str):
             break
         for m in crew_raw:
             pid = m.get("id")
-            name, job, dept = (m.get("name") or "").strip(), (m.get("job") or "").strip(), (m.get("department") or "").strip()
+            name = (m.get("name") or "").strip()
+            job = (m.get("job") or "").strip()
+            dept = (m.get("department") or "").strip()
             if not pid or not name or (pass_priority and job not in PRIORITY_CREW_JOBS) or (name, job) in seen:
                 continue
             seen.add((name, job))
@@ -529,18 +590,15 @@ def api_get_movie_details(tmdb_id: str):
         "title": data.get("title") or data.get("original_title") or "Untitled",
         "release_year": _parse_year(data.get("release_date")),
         "runtime": data.get("runtime"),
+        "tagline": data.get("tagline") or "",
         "overview": data.get("overview") or "",
         "poster_url": _tmdb_image(data.get("poster_path"), "w342"),
         "backdrop_url": _tmdb_image(data.get("backdrop_path"), "w780"),
         "vote_average": round(float(data["vote_average"]), 1) if data.get("vote_average") is not None else None,
         "genres": [g["name"] for g in data.get("genres", []) if g.get("name")],
+        "cast": cast,
         "crew": crew,
     }
-
-
-# =========================================
-# Routes: Users
-# =========================================
 
 
 @app.post("/api/users/register", response_model=UserResponse, status_code=201, tags=["Users"])
@@ -559,6 +617,7 @@ def register_user(payload: UserRegisterRequest):
         "favorite_crew": payload.favorite_crew,
         "favorite_crew_ids": payload.favorite_crew_ids,
         "dismissed_movie_ids": [],
+        "watchlist": [],
         "favorite_departments": payload.favorite_departments,
         "created_at": now,
         "updated_at": now,
@@ -605,6 +664,7 @@ def get_user_stats(user_id: str):
     return UserStatsResponse(
         user_id=str(oid),
         movies_reviewed=count,
+        watchlist_count=len(user_doc.get("watchlist", [])),
         average_rating=avg,
         favorite_genres=user_doc.get("favorite_genres", []),
         disliked_genres=user_doc.get("disliked_genres", []),
@@ -612,13 +672,55 @@ def get_user_stats(user_id: str):
         favorite_departments=user_doc.get("favorite_departments", []),
     )
 
-# =========================================
-# Recommendations & Weights
-# =========================================
+
+@app.get("/api/users/{user_id}/watchlist", response_model=List[WatchlistItem], tags=["Users"])
+def get_watchlist(user_id: str):
+    user_doc = users_col().find_one({"_id": _parse_oid(user_id, "user_id")})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return user_doc.get("watchlist", [])
+
+
+@app.post("/api/users/{user_id}/watchlist", response_model=List[WatchlistItem], status_code=201, tags=["Users"])
+def add_to_watchlist(user_id: str, payload: WatchlistItem):
+    oid = _parse_oid(user_id, "user_id")
+    user_doc = users_col().find_one({"_id": oid})
+    if not user_doc:
+        raise HTTPException(status_code=404, detail="User not found.")
+
+    now = datetime.now(timezone.utc)
+    item = {
+        "tmdb_id": payload.tmdb_id.strip(),
+        "title": payload.title.strip(),
+        "release_year": payload.release_year,
+        "poster_url": payload.poster_url,
+        "backdrop_url": payload.backdrop_url,
+        "vote_average": payload.vote_average,
+        "genres": payload.genres,
+        "added_at": now,
+    }
+    existing = [w for w in user_doc.get("watchlist", []) if str(w.get("tmdb_id")) != item["tmdb_id"]]
+    updated_list = [item, *existing]
+    users_col().update_one({"_id": oid}, {"$set": {"watchlist": updated_list, "updated_at": now}})
+    return updated_list
+
+
+@app.delete("/api/users/{user_id}/watchlist/{tmdb_id}", response_model=List[WatchlistItem], tags=["Users"])
+def remove_from_watchlist(user_id: str, tmdb_id: str):
+    oid = _parse_oid(user_id, "user_id")
+    now = datetime.now(timezone.utc)
+    updated = users_col().find_one_and_update(
+        {"_id": oid},
+        {"$pull": {"watchlist": {"tmdb_id": tmdb_id.strip()}}, "$set": {"updated_at": now}},
+        return_document=True,
+    )
+    if not updated:
+        raise HTTPException(status_code=404, detail="User not found.")
+    return updated.get("watchlist", [])
+
 
 @app.post("/api/users/{user_id}/dismiss", response_model=UserResponse, tags=["Users"])
 def dismiss_movie(user_id: str, payload: DismissMovieRequest):
-    """Record a movie ID as dismissed so it is filtered out of future recommendations."""
     oid = _parse_oid(user_id, "user_id")
     updated = users_col().find_one_and_update(
         {"_id": oid},
@@ -635,7 +737,6 @@ def dismiss_movie(user_id: str, payload: DismissMovieRequest):
 
 @app.get("/api/users/{user_id}/recommendations", response_model=List[RecommendationItem], tags=["Users"])
 def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, le=20)):
-    """Generate scored movie recommendations using TMDB /discover/movie?with_crew and user reviews."""
     oid = _parse_oid(user_id, "user_id")
     user_doc = users_col().find_one({"_id": oid})
     if not user_doc:
@@ -646,7 +747,6 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
     dismissed_ids = {str(m) for m in user_doc.get("dismissed_movie_ids", [])}
     excluded_ids = seen_ids | dismissed_ids
 
-    # Build crew map (crew_id -> crew_name) from profile + reviews, resolving any legacy names via TMDB.
     crew_id_to_name: Dict[int, str] = {}
     profile_crew_ids: List[int] = [int(cid) for cid in user_doc.get("favorite_crew_ids", []) if str(cid).isdigit()]
     profile_crew_names: List[str] = [n.strip() for n in user_doc.get("favorite_crew", []) if n and n.strip()]
@@ -665,7 +765,6 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
             name = r_names[idx] if idx < len(r_names) else crew_id_to_name.get(cid_int, f"Crew #{cid_int}")
             crew_id_to_name[cid_int] = name
 
-    # Resolve any profile favorite_crew names that don't yet have cached TMDB person IDs.
     newly_resolved_ids: List[int] = []
     if profile_crew_names and len(crew_id_to_name) < len(profile_crew_names):
         existing_names_lower = {n.lower() for n in crew_id_to_name.values()}
@@ -682,11 +781,9 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
                 {"_id": oid},
                 {"$addToSet": {"favorite_crew_ids": {"$each": newly_resolved_ids}}},
             )
-
+# recommendation algo
     genre_map = get_tmdb_genre_map()
-
-    # Collect candidate movies from TMDB /discover/movie?with_crew=<id>
-    # Querying per crew ID lets us count exact liked crew matches (+5 each) per movie!
+# cached potential movie recommendation candidates
     candidates: Dict[str, Dict[str, Any]] = {}
     for cid, cname in list(crew_id_to_name.items())[:8]:
         data = _tmdb_get(
@@ -707,8 +804,7 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
                 candidates[mid] = {"raw": item, "matched_crew": []}
             if cname not in candidates[mid]["matched_crew"]:
                 candidates[mid]["matched_crew"].append(cname)
-
-    # Fallback if user has no crew IDs yet: discover by positively reviewed or favorite genres.
+# fallback if no candidates found
     if not candidates:
         name_to_gid = {v.lower(): str(k) for k, v in genre_map.items()}
         seed_genre_names = list(user_doc.get("favorite_genres", []))
@@ -730,8 +826,7 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
             mid = str(item["id"])
             if mid not in excluded_ids:
                 candidates[mid] = {"raw": item, "matched_crew": []}
-
-    # Precompute genre sets from user's positive reviews (>= 6.0), disliked reviews (< 5.0), and disliked_genres.
+# genre lists for each user
     positive_review_genres: List[set[str]] = []
     disliked_review_genres: List[set[str]] = []
     for rev in user_reviews:
@@ -745,7 +840,7 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
             disliked_review_genres.append(r_genres)
 
     disliked_genre_set = {g.strip().lower() for g in user_doc.get("disliked_genres", []) if g and g.strip()}
-
+# Scoring system for recommendations
     scored: List[Dict[str, Any]] = []
     for mid, entry in candidates.items():
         item = entry["raw"]
@@ -757,12 +852,10 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
         score = 0
         reasons: List[str] = []
 
-        # +5 for each liked crew member credited
         if matched_crew:
             score += 5 * len(matched_crew)
             reasons.append(f"Features liked crew: {', '.join(matched_crew[:3])}")
 
-        # +1 for each positively reviewed movie in the same genre; -1 for each disliked movie in the same genre
         pos_matches = sum(1 for gset in positive_review_genres if gset & movie_genres_lower)
         neg_matches = sum(1 for gset in disliked_review_genres if gset & movie_genres_lower)
         score += pos_matches
@@ -770,12 +863,10 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
         if pos_matches > 0:
             reasons.append(f"Matches {pos_matches} movie{'s' if pos_matches != 1 else ''} you rated positively in this genre")
 
-        # +10 for movies with a 7.5+ rating
         if vote_avg is not None and vote_avg >= 7.5:
             score += 10
             reasons.append(f"Critically acclaimed ({vote_avg} on TMDB)")
 
-        # -15 if movie is in a disliked genre
         if movie_genres_lower & disliked_genre_set:
             score -= 15
 
@@ -806,7 +897,7 @@ def get_user_recommendations(user_id: str, limit: int = Query(default=10, ge=1, 
         m.pop("_popularity", None)
     return scored[:limit]
 
-
+# update user
 @app.patch("/api/users/{user_id}", response_model=UserResponse, tags=["Users"])
 def update_user(user_id: str, payload: UserUpdateRequest):
     oid = _parse_oid(user_id, "user_id")
@@ -831,12 +922,7 @@ def update_user(user_id: str, payload: UserUpdateRequest):
         raise HTTPException(status_code=404, detail="User not found.")
     return _serialize_user(updated)
 
-
-# =========================================
-# Routes: Reviews
-# =========================================
-
-
+# post a review
 @app.post("/api/reviews", response_model=ReviewResponse, status_code=201, tags=["Reviews"])
 def create_review(payload: ReviewCreateRequest):
     user_oid = _parse_oid(payload.user_id, "user_id")
@@ -863,7 +949,6 @@ def create_review(payload: ReviewCreateRequest):
     result = reviews_col().insert_one(doc)
     doc["_id"] = result.inserted_id
 
-    # Automatically add liked crew IDs/names and departments to the user's profile.
     profile_add: Dict[str, Any] = {}
     if payload.liked_crew_ids:
         profile_add["favorite_crew_ids"] = {"$each": [int(cid) for cid in payload.liked_crew_ids]}
@@ -879,7 +964,7 @@ def create_review(payload: ReviewCreateRequest):
 
     return _serialize_review(doc)
 
-
+# get reviews list for user
 @app.get("/api/reviews", response_model=List[ReviewResponse], tags=["Reviews"])
 def list_reviews(
     user_id: Optional[str] = Query(default=None),
@@ -894,7 +979,7 @@ def list_reviews(
         query["movie_id"] = movie_id.strip()
     return [_serialize_review(doc) for doc in reviews_col().find(query).sort("created_at", DESCENDING).limit(limit)]
 
-
+# get individual review
 @app.get("/api/reviews/{review_id}", response_model=ReviewResponse, tags=["Reviews"])
 def get_review(review_id: str):
     doc = reviews_col().find_one({"_id": _parse_oid(review_id, "review_id")})
@@ -902,7 +987,7 @@ def get_review(review_id: str):
         raise HTTPException(status_code=404, detail="Review not found.")
     return _serialize_review(doc)
 
-
+# add comment to review
 @app.patch("/api/reviews/{review_id}", response_model=ReviewResponse, tags=["Reviews"])
 def update_review(review_id: str, payload: ReviewUpdateRequest):
     oid = _parse_oid(review_id, "review_id")
@@ -917,7 +1002,7 @@ def update_review(review_id: str, payload: ReviewUpdateRequest):
         raise HTTPException(status_code=404, detail="Review not found.")
     return _serialize_review(updated)
 
-
+# delete review
 @app.delete("/api/reviews/{review_id}", status_code=204, tags=["Reviews"])
 def delete_review(review_id: str):
     result = reviews_col().delete_one({"_id": _parse_oid(review_id, "review_id")})

@@ -1,13 +1,12 @@
-
 :root {
   --bg-deep: #040814;
-  --panel-bg: rgba(10, 15, 30, 0.88);
+  --panel-bg: rgba(10, 15, 30, 0.9);
   --panel-border: rgba(255, 255, 255, 0.28);
   --gold-light: #f5d782;
   --gold-mid: #dfa948;
   --gold-dark: #b38028;
   --text-main: #f4f1ea;
-  --text-muted: #d2d5de;
+  --text-muted: #d8dde8;
   --font-display: 'Cinzel', Georgia, serif;
   --font-serif: 'Playfair Display', Georgia, serif;
 }
@@ -23,7 +22,6 @@ body {
   color: var(--text-main);
   font-family: var(--font-serif);
   background-color: var(--bg-deep);
-  /* CSS velvet curtain fold approximation */
   background-image:
     radial-gradient(circle at 50% 35%, rgba(15, 28, 68, 0.25) 0%, rgba(2, 5, 14, 0.85) 85%),
     repeating-linear-gradient(
@@ -37,6 +35,46 @@ body {
   background-attachment: fixed;
 }
 
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2.5px solid var(--gold-light);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -60px;
+  left: 16px;
+  z-index: 2000;
+  padding: 10px 18px;
+  border-radius: 8px;
+  background: var(--gold-light);
+  color: #121212;
+  font-family: var(--font-display);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 16px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
 .page-wrapper {
   max-width: 1080px;
   margin: 0 auto;
@@ -46,9 +84,6 @@ body {
   align-items: center;
 }
 
-/* =========================================
-Decorative Gold Lines
-========================================= */
 .gold-line {
   height: 1.5px;
   width: 130px;
@@ -71,9 +106,6 @@ Decorative Gold Lines
   background: linear-gradient(90deg, var(--gold-light), transparent);
 }
 
-/* =========================================
-Header & Logo
-========================================= */
 .site-header {
   text-align: center;
   margin-bottom: 24px;
@@ -107,11 +139,8 @@ Header & Logo
   filter: drop-shadow(0 0 6px rgba(223, 169, 72, 0.45));
 }
 
-/* =========================================
-Navigation Bar
-========================================= */
 .main-nav {
-  background: rgba(11, 16, 32, 0.88);
+  background: rgba(11, 16, 32, 0.9);
   border: 1px solid var(--panel-border);
   border-radius: 999px;
   padding: 5px 8px;
@@ -136,7 +165,7 @@ Navigation Bar
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  padding: 9px 22px;
+  padding: 9px 20px;
   border-radius: 999px;
   color: var(--text-main);
   text-decoration: none;
@@ -146,7 +175,7 @@ Navigation Bar
 }
 
 .nav-link:hover {
-  background: rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.1);
   color: var(--gold-light);
 }
 
@@ -157,9 +186,6 @@ Navigation Bar
   box-shadow: 0 0 14px rgba(245, 215, 130, 0.45);
 }
 
-/* =========================================
-Main Content Panel
-========================================= */
 .content-panel {
   width: 100%;
   background: var(--panel-bg);
@@ -174,26 +200,41 @@ Main Content Panel
   display: flex;
   align-items: center;
   gap: 18px;
-  margin-bottom: 26px;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
 }
 
 .section-title {
   font-family: var(--font-serif);
-  font-size: 1.75rem;
+  font-size: 1.7rem;
   font-weight: 700;
-  color: var(--gold-mid);
+  color: var(--gold-light);
   white-space: nowrap;
 }
 
 .header-divider {
   flex: 1;
+  min-width: 40px;
   height: 1.5px;
   background: linear-gradient(90deg, var(--gold-mid), rgba(223, 169, 72, 0.25));
 }
 
-/* =========================================
-Movie Cards
-========================================= */
+.loading-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 36px 20px;
+  color: var(--text-muted);
+  text-align: center;
+}
+
+.loading-state i {
+  font-size: 2rem;
+  color: var(--gold-light);
+}
+
 .movie-list {
   display: flex;
   flex-direction: column;
@@ -202,9 +243,9 @@ Movie Cards
 
 .movie-card {
   display: grid;
-  grid-template-columns: 280px 1fr auto;
+  grid-template-columns: 260px 1fr auto;
   align-items: center;
-  gap: 28px;
+  gap: 24px;
 }
 
 .movie-poster {
@@ -212,7 +253,7 @@ Movie Cards
   aspect-ratio: 16 / 9;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  border: 1px solid rgba(255, 255, 255, 0.2);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
 }
 
@@ -230,49 +271,55 @@ Movie Cards
 }
 
 .movie-title {
-  font-size: 1.7rem;
+  font-size: 1.55rem;
   font-weight: 700;
   color: #ffffff;
 }
 
 .movie-reason {
-  font-size: 1.05rem;
-  line-height: 1.5;
+  font-size: 1rem;
+  line-height: 1.55;
   color: var(--text-muted);
-  max-width: 440px;
+  max-width: 480px;
 }
 
 .btn-details {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 10px 24px;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
   border-radius: 999px;
-  background: rgba(15, 20, 38, 0.7);
+  background: rgba(15, 20, 38, 0.85);
   border: 1.5px solid var(--gold-mid);
   color: #ffffff;
   font-family: var(--font-serif);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-weight: 600;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-details i {
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   color: var(--gold-light);
   transition: transform 0.2s ease, color 0.2s ease;
 }
 
-.btn-details:hover {
+.btn-details:hover:not(:disabled) {
   background: var(--gold-mid);
   color: #111111;
   box-shadow: 0 0 12px rgba(223, 169, 72, 0.45);
 }
 
-.btn-details:hover i {
+.btn-details:hover:not(:disabled) i {
   color: #111111;
-  transform: translateX(3px);
+}
+
+.btn-saved {
+  background: rgba(223, 169, 72, 0.2);
+  border-color: var(--gold-light);
+  color: var(--gold-light);
 }
 
 .rec-meta-row {
@@ -288,17 +335,17 @@ Movie Cards
   gap: 5px;
   padding: 3px 11px;
   border-radius: 999px;
-  background: rgba(223, 169, 72, 0.16);
+  background: rgba(223, 169, 72, 0.18);
   border: 1px solid var(--gold-mid);
   color: var(--gold-light);
   font-family: var(--font-display);
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   font-weight: 700;
 }
 
 .rec-genres {
-  font-size: 0.88rem;
-  color: rgba(210, 213, 222, 0.78);
+  font-size: 0.9rem;
+  color: var(--text-muted);
 }
 
 .rec-actions {
@@ -313,21 +360,21 @@ Movie Cards
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 7px 16px;
+  padding: 8px 16px;
   border-radius: 999px;
-  background: transparent;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: var(--text-muted);
+  background: rgba(15, 20, 38, 0.65);
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--text-main);
   font-family: var(--font-serif);
-  font-size: 0.85rem;
+  font-size: 0.86rem;
   cursor: pointer;
   transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
 }
 
 .btn-dismiss:hover:not(:disabled) {
-  border-color: rgba(235, 96, 108, 0.65);
-  color: #ffd4d8;
-  background: rgba(180, 42, 54, 0.16);
+  border-color: rgba(242, 128, 138, 0.8);
+  color: #ffe2e5;
+  background: rgba(180, 42, 54, 0.25);
 }
 
 .card-divider {
@@ -342,9 +389,6 @@ Movie Cards
   );
 }
 
-/* =========================================
-Footer
-========================================= */
 .site-footer {
   margin-top: 32px;
   display: flex;
@@ -359,9 +403,6 @@ Footer
   filter: drop-shadow(0 0 8px rgba(223, 169, 72, 0.4));
 }
 
-/* =========================================
-Sign-In/Create Account Panel
-========================================= */
 .auth-panel {
   max-width: 560px;
   padding: 34px 40px 36px;
@@ -371,7 +412,7 @@ Sign-In/Create Account Panel
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 6px;
-  background: rgba(5, 9, 20, 0.75);
+  background: rgba(5, 9, 20, 0.8);
   border: 1px solid var(--panel-border);
   border-radius: 999px;
   padding: 5px;
@@ -387,18 +428,17 @@ Sign-In/Create Account Panel
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-main);
   font-family: var(--font-serif);
   font-size: 0.98rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .auth-tab:hover {
   color: var(--gold-light);
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .auth-tab.active {
@@ -439,10 +479,10 @@ Sign-In/Create Account Panel
 }
 
 .form-label {
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   font-weight: 600;
   color: var(--gold-light);
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
 }
 
 .input-wrapper {
@@ -454,39 +494,45 @@ Sign-In/Create Account Panel
 .input-icon {
   position: absolute;
   left: 14px;
-  color: rgba(245, 215, 130, 0.65);
+  color: var(--gold-light);
   font-size: 0.92rem;
   pointer-events: none;
 }
 
-.form-input {
+.form-input,
+.form-select {
   width: 100%;
   padding: 12px 14px 12px 40px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(5, 9, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #060b1c;
   color: var(--text-main);
   font-family: var(--font-serif);
   font-size: 0.98rem;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.form-select {
+  padding-left: 14px;
+  cursor: pointer;
 }
 
 .form-input.has-toggle {
   padding-right: 44px;
 }
 
-.form-input::placeholder {
-  color: rgba(210, 213, 222, 0.45);
+.form-input::placeholder,
+.form-textarea::placeholder {
+  color: #b7c0d4;
 }
 
-.form-input:focus {
-  border-color: var(--gold-mid);
-  background: rgba(8, 14, 34, 0.92);
-  box-shadow: 0 0 0 3px rgba(223, 169, 72, 0.2);
+.form-input:focus,
+.form-select:focus,
+.form-textarea:focus {
+  border-color: var(--gold-light);
+  box-shadow: 0 0 0 3px rgba(223, 169, 72, 0.25);
 }
 
-/* for b-day calendar */
 .form-input[type="date"] {
   color-scheme: dark;
 }
@@ -496,11 +542,10 @@ Sign-In/Create Account Panel
   right: 10px;
   background: transparent;
   border: none;
-  color: rgba(210, 213, 222, 0.65);
+  color: var(--text-muted);
   cursor: pointer;
   padding: 6px;
   font-size: 0.95rem;
-  transition: color 0.2s ease;
 }
 
 .btn-toggle-password:hover {
@@ -508,14 +553,14 @@ Sign-In/Create Account Panel
 }
 
 .form-hint {
-  font-size: 0.8rem;
-  color: rgba(210, 213, 222, 0.65);
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }
 
 .auth-message {
   padding: 12px 14px;
   border-radius: 10px;
-  font-size: 0.93rem;
+  font-size: 0.95rem;
   line-height: 1.45;
   display: flex;
   align-items: flex-start;
@@ -527,15 +572,15 @@ Sign-In/Create Account Panel
 }
 
 .auth-message.error {
-  background: rgba(180, 42, 54, 0.22);
-  border: 1px solid rgba(235, 96, 108, 0.55);
-  color: #ffd4d8;
+  background: rgba(160, 32, 44, 0.32);
+  border: 1px solid #f0808a;
+  color: #ffe8ea;
 }
 
 .auth-message.success {
-  background: rgba(34, 130, 82, 0.22);
-  border: 1px solid rgba(90, 206, 146, 0.55);
-  color: #d6fce8;
+  background: rgba(24, 112, 68, 0.32);
+  border: 1px solid #68d89b;
+  color: #e2fff0;
 }
 
 .btn-primary {
@@ -553,7 +598,7 @@ Sign-In/Create Account Panel
   font-family: var(--font-display);
   font-size: 1rem;
   font-weight: 700;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.05em;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(223, 169, 72, 0.35);
   transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
@@ -570,40 +615,338 @@ Sign-In/Create Account Panel
   cursor: not-allowed;
 }
 
-.auth-switch {
-  margin-top: 22px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(223, 169, 72, 0.28);
-  text-align: center;
-  font-size: 0.95rem;
-  color: var(--text-muted);
-}
-
-.auth-switch-btn {
-  background: none;
-  border: none;
-  color: var(--gold-light);
+.btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(15, 20, 38, 0.8);
+  border: 1.5px solid rgba(255, 255, 255, 0.32);
+  color: var(--text-main);
   font-family: var(--font-serif);
-  font-size: 0.95rem;
-  font-weight: 700;
+  font-size: 0.92rem;
+  font-weight: 600;
   cursor: pointer;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  margin-left: 4px;
-  transition: color 0.2s ease;
+  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
 }
 
-.auth-switch-btn:hover {
-  color: #ffffff;
+.btn-secondary:hover:not(:disabled) {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+  background: rgba(255, 255, 255, 0.1);
 }
 
-/* =========================================
-Profile View (SPA)
-========================================= */
+.btn-secondary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.btn-compact {
+  padding: 7px 14px;
+  font-size: 0.86rem;
+}
+
+.browse-panel,
+.watchlist-panel,
+.reviews-panel,
 .profile-panel {
   display: flex;
   flex-direction: column;
-  gap: 32px;
+  gap: 28px;
+}
+
+.browse-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.browse-top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.browse-filters-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+.search-autocomplete-wrap {
+  position: relative;
+  flex: 1;
+}
+
+.autocomplete-list {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  z-index: 50;
+  list-style: none;
+  background: #070d22;
+  border: 1px solid var(--gold-mid);
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.75);
+  overflow: hidden;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.autocomplete-list[hidden] {
+  display: none;
+}
+
+.autocomplete-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  background: transparent;
+  color: var(--text-main);
+  font-family: var(--font-serif);
+  font-size: 0.94rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.autocomplete-item-btn:hover,
+.autocomplete-item-btn:focus-visible {
+  background: rgba(223, 169, 72, 0.18);
+  color: var(--gold-light);
+}
+
+.autocomplete-thumb {
+  width: 32px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  flex-shrink: 0;
+}
+
+.autocomplete-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.autocomplete-year {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.browse-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.browse-card {
+  display: flex;
+  flex-direction: column;
+  background: rgba(6, 11, 28, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 14px;
+  overflow: hidden;
+  transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.browse-card:hover {
+  border-color: var(--gold-mid);
+  transform: translateY(-2px);
+}
+
+.browse-card-poster {
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  display: block;
+  background: #0a1026;
+}
+
+.browse-card-body {
+  padding: 14px 16px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+}
+
+.browse-card-title {
+  font-size: 1.12rem;
+  color: #ffffff;
+  line-height: 1.3;
+}
+
+.browse-card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.browse-card-overview {
+  font-size: 0.88rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  flex: 1;
+}
+
+.browse-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.browse-card-actions button {
+  flex: 1;
+}
+
+.pagination-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding-top: 8px;
+}
+
+.pagination-info {
+  font-size: 0.96rem;
+  color: var(--gold-light);
+  font-weight: 600;
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  background: rgba(2, 5, 14, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.modal-backdrop[hidden] {
+  display: none;
+}
+
+.modal-dialog {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  max-height: 88vh;
+  overflow-y: auto;
+  background: #090f22;
+  border: 1.5px solid var(--gold-mid);
+  border-radius: 16px;
+  padding: 28px 30px;
+  box-shadow: 0 20px 56px rgba(0, 0, 0, 0.85);
+}
+
+.modal-close-btn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  background: rgba(15, 20, 38, 0.9);
+  color: var(--text-main);
+  font-size: 1.1rem;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  border-color: var(--gold-light);
+  color: var(--gold-light);
+}
+
+.modal-hero {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 24px;
+  margin-bottom: 24px;
+}
+
+.modal-poster {
+  width: 180px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.modal-title {
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  color: #ffffff;
+  padding-right: 36px;
+}
+
+.modal-tagline {
+  font-style: italic;
+  color: var(--gold-light);
+  margin-top: 4px;
+}
+
+.modal-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.modal-subheading {
+  font-family: var(--font-serif);
+  font-size: 1.15rem;
+  color: var(--gold-light);
+  margin: 18px 0 10px;
+}
+
+.cast-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.cast-card {
+  background: rgba(5, 9, 22, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.cast-name {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.cast-role {
+  font-size: 0.82rem;
+  color: var(--text-muted);
 }
 
 .profile-signed-out {
@@ -624,7 +967,6 @@ Profile View (SPA)
 .profile-signed-out-icon {
   font-size: 2.8rem;
   color: var(--gold-light);
-  filter: drop-shadow(0 0 10px rgba(223, 169, 72, 0.4));
 }
 
 .profile-signed-out h2 {
@@ -635,7 +977,7 @@ Profile View (SPA)
 
 .profile-signed-out p {
   color: var(--text-muted);
-  max-width: 440px;
+  max-width: 460px;
   line-height: 1.55;
 }
 
@@ -694,7 +1036,9 @@ Profile View (SPA)
   display: block;
 }
 
-.avatar-image[hidden] {
+.avatar-image[hidden],
+.avatar-initials[hidden],
+.avatar-remove-btn[hidden] {
   display: none;
 }
 
@@ -703,31 +1047,25 @@ Profile View (SPA)
   font-size: 2.4rem;
   font-weight: 700;
   color: var(--gold-light);
-  letter-spacing: 0.04em;
   user-select: none;
-}
-
-.avatar-initials[hidden] {
-  display: none;
 }
 
 .avatar-upload-btn {
   position: absolute;
   inset: auto 0 0 0;
   height: 36px;
-  background: rgba(4, 8, 20, 0.82);
+  background: rgba(4, 8, 20, 0.88);
   border: none;
-  border-top: 1px solid rgba(245, 215, 130, 0.35);
+  border-top: 1px solid rgba(245, 215, 130, 0.4);
   color: var(--gold-light);
   font-family: var(--font-serif);
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   font-weight: 600;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 5px;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .avatar-upload-btn:hover {
@@ -738,21 +1076,16 @@ Profile View (SPA)
 .avatar-remove-btn {
   background: none;
   border: none;
-  color: rgba(210, 213, 222, 0.7);
+  color: var(--text-muted);
   font-family: var(--font-serif);
-  font-size: 0.8rem;
+  font-size: 0.85rem;
   cursor: pointer;
   text-decoration: underline;
   text-underline-offset: 2px;
-  transition: color 0.2s ease;
 }
 
 .avatar-remove-btn:hover {
-  color: #ffd4d8;
-}
-
-.avatar-remove-btn[hidden] {
-  display: none;
+  color: #ffe2e5;
 }
 
 .profile-name-block {
@@ -766,7 +1099,6 @@ Profile View (SPA)
   font-size: clamp(1.55rem, 3vw, 2.15rem);
   font-weight: 600;
   color: #ffffff;
-  letter-spacing: 0.04em;
 }
 
 .profile-handle {
@@ -775,7 +1107,7 @@ Profile View (SPA)
 }
 
 .profile-member-since {
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--text-muted);
   display: inline-flex;
   align-items: center;
@@ -783,7 +1115,7 @@ Profile View (SPA)
 }
 
 .profile-member-since i {
-  color: var(--gold-mid);
+  color: var(--gold-light);
 }
 
 .profile-actions {
@@ -793,28 +1125,6 @@ Profile View (SPA)
   flex-wrap: wrap;
 }
 
-.btn-secondary {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 20px;
-  border-radius: 999px;
-  background: rgba(15, 20, 38, 0.72);
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  color: var(--text-main);
-  font-family: var(--font-serif);
-  font-size: 0.92rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-}
-
-.btn-secondary:hover {
-  border-color: var(--gold-mid);
-  color: var(--gold-light);
-  background: rgba(255, 255, 255, 0.08);
-}
-
 .info-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -822,8 +1132,8 @@ Profile View (SPA)
 }
 
 .info-item {
-  background: rgba(5, 9, 22, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 12px;
   padding: 14px 18px;
   display: flex;
@@ -832,10 +1142,10 @@ Profile View (SPA)
 }
 
 .info-label {
-  font-size: 0.82rem;
+  font-size: 0.84rem;
   text-transform: uppercase;
-  letter-spacing: 0.07em;
-  color: var(--gold-mid);
+  letter-spacing: 0.06em;
+  color: var(--gold-light);
   display: inline-flex;
   align-items: center;
   gap: 7px;
@@ -848,8 +1158,8 @@ Profile View (SPA)
 }
 
 .profile-edit-form {
-  background: rgba(5, 9, 22, 0.78);
-  border: 1px solid rgba(223, 169, 72, 0.35);
+  background: rgba(5, 9, 22, 0.82);
+  border: 1px solid rgba(223, 169, 72, 0.4);
   border-radius: 14px;
   padding: 22px 24px;
   display: flex;
@@ -879,8 +1189,8 @@ Profile View (SPA)
 }
 
 .stat-counter-card {
-  background: linear-gradient(180deg, rgba(22, 34, 74, 0.72) 0%, rgba(7, 12, 28, 0.88) 100%);
-  border: 1px solid rgba(223, 169, 72, 0.45);
+  background: linear-gradient(180deg, rgba(22, 34, 74, 0.78) 0%, rgba(7, 12, 28, 0.92) 100%);
+  border: 1px solid rgba(223, 169, 72, 0.48);
   border-radius: 14px;
   padding: 24px 20px;
   display: flex;
@@ -889,7 +1199,6 @@ Profile View (SPA)
   justify-content: center;
   text-align: center;
   gap: 8px;
-  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.45);
 }
 
 .stat-counter-icon {
@@ -903,7 +1212,6 @@ Profile View (SPA)
   font-weight: 700;
   line-height: 1.05;
   color: var(--gold-light);
-  text-shadow: 0 0 18px rgba(245, 215, 130, 0.3);
 }
 
 .stat-counter-label {
@@ -913,7 +1221,7 @@ Profile View (SPA)
 }
 
 .stat-counter-sub {
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   color: var(--text-muted);
 }
 
@@ -924,8 +1232,8 @@ Profile View (SPA)
 }
 
 .stat-list-card {
-  background: rgba(5, 9, 22, 0.7);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   padding: 18px 20px;
   display: flex;
@@ -956,8 +1264,8 @@ Profile View (SPA)
   gap: 7px;
   padding: 6px 14px;
   border-radius: 999px;
-  background: rgba(223, 169, 72, 0.12);
-  border: 1px solid rgba(223, 169, 72, 0.42);
+  background: rgba(223, 169, 72, 0.16);
+  border: 1px solid rgba(223, 169, 72, 0.5);
   color: var(--text-main);
   font-size: 0.92rem;
 }
@@ -968,18 +1276,9 @@ Profile View (SPA)
 }
 
 .stat-empty {
-  color: rgba(210, 213, 222, 0.65);
-  font-size: 0.93rem;
+  color: var(--text-muted);
+  font-size: 0.94rem;
   font-style: italic;
-}
-
-/* =========================================
-   Reviews View (SPA + TMDB Search)
-   ========================================= */
-.reviews-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 32px;
 }
 
 .review-composer-section[hidden],
@@ -993,7 +1292,7 @@ Profile View (SPA)
 .movie-search-bar {
   display: flex;
   gap: 12px;
-  align-items: stretch;
+  align-items: flex-end;
 }
 
 .search-input-grow {
@@ -1003,13 +1302,13 @@ Profile View (SPA)
 .search-submit-btn {
   width: auto;
   margin-top: 0;
-  padding: 0 26px;
+  padding: 12px 26px;
   white-space: nowrap;
 }
 
 .search-status {
-  margin-top: 14px;
-  font-size: 0.92rem;
+  margin-top: 12px;
+  font-size: 0.94rem;
   color: var(--text-muted);
 }
 
@@ -1024,16 +1323,10 @@ Profile View (SPA)
   display: grid;
   grid-template-columns: 84px 1fr;
   gap: 14px;
-  background: rgba(5, 9, 22, 0.78);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 22, 0.84);
+  border: 1px solid rgba(255, 255, 255, 0.18);
   border-radius: 12px;
   padding: 12px;
-  transition: border-color 0.2s ease, transform 0.15s ease;
-}
-
-.search-result-card:hover {
-  border-color: rgba(223, 169, 72, 0.55);
-  transform: translateY(-1px);
 }
 
 .search-result-poster {
@@ -1041,7 +1334,6 @@ Profile View (SPA)
   height: 124px;
   object-fit: cover;
   border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .search-result-body {
@@ -1058,8 +1350,8 @@ Profile View (SPA)
 }
 
 .search-result-overview {
-  font-size: 0.87rem;
-  line-height: 1.4;
+  font-size: 0.88rem;
+  line-height: 1.45;
   color: var(--text-muted);
   display: -webkit-box;
   -webkit-line-clamp: 3;
@@ -1074,29 +1366,24 @@ Profile View (SPA)
   justify-content: space-between;
   gap: 8px;
   margin-top: 4px;
+  flex-wrap: wrap;
 }
 
 .tmdb-score-badge {
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.84rem;
+  font-size: 0.88rem;
   font-weight: 600;
   color: var(--gold-light);
 }
 
-.btn-compact {
-  padding: 6px 14px;
-  font-size: 0.85rem;
-}
-
-/* Selected Movie Composer */
 .selected-movie-banner {
   display: grid;
   grid-template-columns: 112px 1fr;
   gap: 20px;
-  background: linear-gradient(180deg, rgba(22, 34, 74, 0.55) 0%, rgba(7, 12, 28, 0.82) 100%);
-  border: 1px solid rgba(223, 169, 72, 0.42);
+  background: linear-gradient(180deg, rgba(22, 34, 74, 0.6) 0%, rgba(7, 12, 28, 0.88) 100%);
+  border: 1px solid rgba(223, 169, 72, 0.45);
   border-radius: 14px;
   padding: 16px;
   margin-bottom: 20px;
@@ -1107,7 +1394,6 @@ Profile View (SPA)
   height: 166px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.18);
 }
 
 .selected-movie-details {
@@ -1125,12 +1411,12 @@ Profile View (SPA)
   display: flex;
   flex-wrap: wrap;
   gap: 12px;
-  font-size: 0.9rem;
+  font-size: 0.92rem;
   color: var(--gold-light);
 }
 
 .selected-movie-overview {
-  font-size: 0.95rem;
+  font-size: 0.96rem;
   line-height: 1.5;
   color: var(--text-muted);
 }
@@ -1141,27 +1427,19 @@ Profile View (SPA)
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
-  background: rgba(5, 9, 22, 0.78);
-  border: 1px solid rgba(223, 169, 72, 0.35);
+  background: rgba(5, 9, 22, 0.82);
+  border: 1px solid rgba(223, 169, 72, 0.4);
   border-radius: 12px;
   padding: 16px 20px;
   color: var(--text-main);
-}
-
-.composer-signin-prompt i {
-  color: var(--gold-light);
-}
-
-.composer-signin-prompt a {
-  text-decoration: none;
 }
 
 .review-form {
   display: flex;
   flex-direction: column;
   gap: 20px;
-  background: rgba(5, 9, 22, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   padding: 22px 24px;
 }
@@ -1188,8 +1466,8 @@ Profile View (SPA)
 .rating-scale {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
-  color: rgba(210, 213, 222, 0.6);
+  font-size: 0.86rem;
+  color: var(--text-muted);
 }
 
 .chip-selector {
@@ -1201,17 +1479,16 @@ Profile View (SPA)
 .select-chip {
   padding: 7px 14px;
   border-radius: 999px;
-  background: rgba(15, 20, 38, 0.75);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: var(--text-muted);
+  background: rgba(15, 20, 38, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  color: var(--text-main);
   font-family: var(--font-serif);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
 .select-chip:hover {
-  border-color: var(--gold-mid);
+  border-color: var(--gold-light);
   color: var(--gold-light);
 }
 
@@ -1226,43 +1503,34 @@ Profile View (SPA)
   width: 100%;
   padding: 12px 14px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(5, 9, 22, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  background: #060b1c;
   color: var(--text-main);
   font-family: var(--font-serif);
   font-size: 0.98rem;
   line-height: 1.5;
   resize: vertical;
-  outline: none;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
-.form-textarea:focus {
-  border-color: var(--gold-mid);
-  box-shadow: 0 0 0 3px rgba(223, 169, 72, 0.2);
-}
-
-/* Reviews Feed */
 .feed-filter-tabs {
   display: inline-flex;
   gap: 4px;
-  background: rgba(5, 9, 20, 0.75);
+  background: rgba(5, 9, 20, 0.82);
   border: 1px solid var(--panel-border);
   border-radius: 999px;
   padding: 3px;
 }
 
 .feed-filter-btn {
-  padding: 6px 14px;
+  padding: 7px 15px;
   border: none;
   border-radius: 999px;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text-main);
   font-family: var(--font-serif);
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .feed-filter-btn.active {
@@ -1284,20 +1552,20 @@ Profile View (SPA)
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
 }
 
 .reviews-empty i {
   font-size: 2rem;
-  color: rgba(245, 215, 130, 0.55);
+  color: var(--gold-light);
 }
 
 .review-card {
   display: grid;
   grid-template-columns: 82px 1fr;
   gap: 18px;
-  background: rgba(5, 9, 22, 0.72);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(5, 9, 22, 0.8);
+  border: 1px solid rgba(255, 255, 255, 0.16);
   border-radius: 14px;
   padding: 16px;
 }
@@ -1307,7 +1575,6 @@ Profile View (SPA)
   height: 122px;
   object-fit: cover;
   border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
 }
 
 .review-card-body {
@@ -1332,7 +1599,7 @@ Profile View (SPA)
 
 .review-card-byline {
   display: block;
-  font-size: 0.86rem;
+  font-size: 0.88rem;
   color: var(--text-muted);
   margin-top: 2px;
 }
@@ -1349,7 +1616,7 @@ Profile View (SPA)
   gap: 6px;
   padding: 5px 12px;
   border-radius: 999px;
-  background: rgba(223, 169, 72, 0.16);
+  background: rgba(223, 169, 72, 0.18);
   border: 1px solid var(--gold-mid);
   color: var(--gold-light);
   font-family: var(--font-display);
@@ -1358,21 +1625,20 @@ Profile View (SPA)
 }
 
 .btn-icon-delete {
-  background: rgba(180, 42, 54, 0.16);
-  border: 1px solid rgba(235, 96, 108, 0.45);
-  color: #ffd4d8;
-  width: 32px;
-  height: 32px;
+  background: rgba(160, 32, 44, 0.25);
+  border: 1px solid #f0808a;
+  color: #ffe8ea;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   cursor: pointer;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .btn-icon-delete:hover {
-  background: rgba(215, 58, 74, 0.85);
+  background: #c93746;
   color: #ffffff;
 }
 
@@ -1383,13 +1649,31 @@ Profile View (SPA)
   white-space: pre-wrap;
 }
 
-/* =========================================
-Responsiveness
-========================================= */
+@media (max-width: 900px) {
+  .browse-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cast-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 @media (max-width: 820px) {
-  .movie-card {
+  .movie-card,
+  .form-row,
+  .info-grid,
+  .stats-layout,
+  .search-results-grid,
+  .selected-movie-banner,
+  .review-card,
+  .browse-filters-row,
+  .modal-hero {
     grid-template-columns: 1fr;
-    gap: 16px;
+  }
+
+  .browse-grid {
+    grid-template-columns: 1fr;
   }
 
   .movie-poster {
@@ -1408,21 +1692,9 @@ Responsiveness
     padding: 26px 20px;
   }
 
-  .form-row,
-  .info-grid,
-  .stats-layout,
-  .search-results-grid,
-  .selected-movie-banner,
-  .review-card {
-    grid-template-columns: 1fr;
-  }
-
   .movie-search-bar {
     flex-direction: column;
-  }
-
-  .search-submit-btn {
-    padding: 12px 24px;
+    align-items: stretch;
   }
 
   .profile-hero {
